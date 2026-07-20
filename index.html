@@ -1,0 +1,312 @@
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1a1a2e;--paper:#faf8f3;--accent:#c8602a;--accent2:#2a6c8e;
+  --muted:#7a7265;--border:#e0dbd0;--card:#fff;--success:#2d6a4f;--error:#c8602a;
+}
+body{font-family:'Source Sans 3',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh}
+h1,h2,h3{font-family:'Playfair Display',serif}
+
+#app{max-width:680px;margin:0 auto;padding:1.5rem 1rem}
+
+.header{text-align:center;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)}
+.header h1{font-size:28px;color:var(--ink);margin-bottom:4px}
+.header p{color:var(--muted);font-size:16px}
+
+.tabs{display:flex;gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:1.5rem}
+.tab{flex:1;padding:11px;font-size:15px;font-weight:600;background:transparent;border:none;cursor:pointer;color:var(--muted);font-family:'Source Sans 3',sans-serif;transition:all .2s}
+.tab.active{background:var(--ink);color:#fff}
+
+/* GLOSSARY */
+.search-bar{display:flex;gap:8px;margin-bottom:1rem}
+.search-bar input{flex:1;padding:11px 14px;border:1px solid var(--border);border-radius:6px;font-size:16px;background:var(--card);font-family:'Source Sans 3',sans-serif;color:var(--ink)}
+.word-list{display:flex;flex-direction:column;gap:8px}
+.word-entry{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer;transition:border-color .2s}
+.word-entry:hover{border-color:var(--accent2)}
+.word-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
+.word-title{font-family:'Playfair Display',serif;font-size:19px;color:var(--ink)}
+.word-ipa{font-family:'Source Sans 3',sans-serif;font-size:14px;color:var(--muted);font-weight:400;margin-left:8px}
+.word-pos{font-size:12px;color:var(--accent);font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:#fdf0e8;padding:2px 8px;border-radius:4px}
+.word-body{padding:0 16px 14px;border-top:1px solid var(--border);display:none}
+.word-body.open{display:block}
+.definition{font-size:16px;color:var(--ink);line-height:1.7;margin-top:10px}
+.definition-vi{font-size:14px;color:#b5aca0;font-style:italic;margin-top:3px;line-height:1.6}
+.example{font-size:15px;color:var(--muted);font-style:italic;margin-top:6px;padding-left:12px;border-left:2px solid var(--border)}
+.ox-link{display:inline-flex;align-items:center;gap:4px;font-size:14px;color:var(--accent2);margin-top:8px;text-decoration:none}
+
+/* FLASHCARDS */
+.fc-progress{font-size:15px;color:var(--muted);text-align:center;margin-bottom:12px}
+.fc-card{perspective:800px;height:220px;margin-bottom:1.5rem;cursor:pointer}
+.fc-inner{width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;position:relative}
+.fc-inner.flipped{transform:rotateY(180deg)}
+.fc-face{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;border:1px solid var(--border)}
+.fc-front{background:var(--ink);color:#fff}
+.fc-front h2{font-size:26px;color:#fff;text-align:center}
+.fc-ipa{font-size:15px;color:rgba(255,255,255,.65);margin-top:4px}
+.fc-front p{font-size:14px;color:rgba(255,255,255,.5);margin-top:8px}
+.fc-back{background:var(--card);transform:rotateY(180deg)}
+.fc-back .def{font-size:16px;color:var(--ink);text-align:center;line-height:1.7}
+.fc-back .def-vi{font-size:14px;color:#b5aca0;font-style:italic;text-align:center;margin-top:4px}
+.fc-back .pos{font-size:12px;color:var(--accent);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.fc-back .ex{font-size:14px;color:var(--muted);font-style:italic;margin-top:8px;text-align:center}
+.fc-nav{display:flex;gap:8px;justify-content:center}
+.fc-nav button{padding:9px 20px;border:1px solid var(--border);border-radius:6px;background:transparent;cursor:pointer;font-family:'Source Sans 3',sans-serif;font-size:15px;color:var(--ink)}
+.fc-nav button:hover{background:var(--border)}
+.fc-nav button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.shuffle-btn{display:block;margin:0 auto 1rem;padding:7px 16px;font-size:14px;border:1px solid var(--border);border-radius:6px;background:transparent;cursor:pointer;font-family:'Source Sans 3',sans-serif;color:var(--muted)}
+
+/* QUIZ */
+.quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem}
+.quiz-score{font-size:15px;color:var(--muted)}
+.quiz-q{background:var(--ink);color:#fff;border-radius:12px;padding:1.2rem 1.4rem;margin-bottom:1rem}
+.quiz-q .qtype{font-size:12px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.quiz-q .qtext{font-size:17px;line-height:1.6}
+.quiz-q .qtext strong{font-family:'Playfair Display',serif;font-size:20px;color:#fff}
+.choices{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem}
+.choice{padding:12px 16px;border:1px solid var(--border);border-radius:8px;background:var(--card);cursor:pointer;font-size:16px;text-align:left;font-family:'Source Sans 3',sans-serif;color:var(--ink);transition:all .15s;line-height:1.5}
+.choice:hover:not(:disabled){border-color:var(--accent2);background:#f0f7fb}
+.choice.correct{background:#e8f5ee;border-color:var(--success);color:var(--success)}
+.choice.wrong{background:#fdf0e8;border-color:var(--error);color:var(--error)}
+.choice:disabled{cursor:default}
+.feedback{font-size:15px;padding:10px 14px;border-radius:8px;margin-bottom:1rem}
+.feedback.correct{background:#e8f5ee;color:var(--success)}
+.feedback.wrong{background:#fdf0e8;color:var(--error)}
+.next-btn{width:100%;padding:12px;background:var(--ink);color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;font-family:'Source Sans 3',sans-serif}
+.progress-bar{height:4px;background:var(--border);border-radius:2px;margin-bottom:1.5rem;overflow:hidden}
+.progress-fill{height:100%;background:var(--accent);transition:width .3s}
+.result-box{text-align:center;padding:2rem;background:var(--card);border-radius:14px;border:1px solid var(--border)}
+.result-box h2{font-size:36px;margin-bottom:8px;color:var(--ink)}
+.result-box p{color:var(--muted);font-size:16px;margin-bottom:1.5rem}
+.score-big{font-size:60px;font-weight:700;color:var(--accent);font-family:'Playfair Display',serif}
+</style>
+
+<div id="app">
+  <div class="header">
+    <h1>Jean Piaget (1896–1980) Vocabulary</h1>
+    <p>25 words & phrases · Band 5.5 → 6.5</p>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('glossary')">📖 Glossary</button>
+    <button class="tab" onclick="showTab('flashcards')">🃏 Flashcards</button>
+    <button class="tab" onclick="showTab('quiz')">✏️ Quiz</button>
+  </div>
+  <div id="glossary-tab"></div>
+  <div id="flashcards-tab" style="display:none"></div>
+  <div id="quiz-tab" style="display:none"></div>
+</div>
+
+<script>
+const WORDS = [
+  {word:"succinctly",ipa:"/səkˈsɪŋkt.li/",pos:"adv",def:"in a clear and brief way",vi:"một cách ngắn gọn, súc tích",ex:"She explained the whole process succinctly in just two sentences."},
+  {word:"pore",ipa:"/pɔːr/",pos:"verb",def:"to study or read something very carefully (usually 'pore over')",vi:"nghiên cứu kỹ lưỡng, chăm chú đọc",ex:"She likes to pore over maps before every trip."},
+  {word:"utterance",ipa:"/ˈʌt.ər.əns/",pos:"noun",def:"something that is said; a spoken word or sentence",vi:"lời nói, phát ngôn",ex:"Even a young child's first utterance can reveal a lot about their development."},
+  {word:"champion",ipa:"/ˈtʃæm.pi.ən/",pos:"verb",def:"to support or promote an idea or cause strongly",vi:"ủng hộ mạnh mẽ, đấu tranh cho",ex:"The senator continues to champion reforms to the healthcare system."},
+  {word:"pedagogical",ipa:"/ˌped.əˈgɒdʒ.ɪ.kəl/",pos:"adj",def:"relating to teaching methods",vi:"thuộc về sư phạm, giảng dạy",ex:"The school adopted a more pedagogical approach to teaching science."},
+  {word:"vessel",ipa:"/ˈves.əl/",pos:"noun",def:"a container, especially for liquid — often used figuratively for a person",vi:"bình chứa, vật chứa (nghĩa ẩn dụ)",ex:"In this theory, children are not seen as empty vessels waiting to be filled with facts."},
+  {word:"hypothesis",ipa:"/haɪˈpɒθ.ə.sɪs/",pos:"noun",def:"an idea or explanation that is proposed and can be tested",vi:"giả thuyết",ex:"The scientist tested her hypothesis through a series of experiments."},
+  {word:"scrupulously",ipa:"/ˈskruː.pjə.ləs.li/",pos:"adv",def:"in a very careful and thorough way",vi:"một cách tỉ mỉ, cẩn thận",ex:"The accountant scrupulously checked every figure in the report."},
+  {word:"coherent",ipa:"/kəʊˈhɪə.rənt/",pos:"adj",def:"logical and consistent; easy to understand",vi:"mạch lạc, logic",ex:"Her argument was clear and coherent from beginning to end."},
+  {word:"ingenuity",ipa:"/ˌɪn.dʒɪˈnjuː.ə.ti/",pos:"noun",def:"the quality of being clever, original, and inventive",vi:"sự khéo léo, sáng tạo",ex:"The engineers solved the problem with remarkable ingenuity."},
+  {word:"explanatory",ipa:"/ɪkˈsplæn.ə.tər.i/",pos:"adj",def:"helping to explain something",vi:"có tính giải thích",ex:"The manual includes several explanatory diagrams to help new users."},
+  {word:"intervene",ipa:"/ˌɪn.təˈviːn/",pos:"verb",def:"to become involved in a situation in order to change or influence it",vi:"can thiệp",ex:"Teachers sometimes need to intervene when students argue during group work."},
+  {word:"counter-productive",ipa:"/ˌkaʊn.tə.prəˈdʌk.tɪv/",pos:"adj",def:"having the opposite effect to the one intended",vi:"phản tác dụng",ex:"Punishing small mistakes too harshly can be counter-productive."},
+  {word:"disciple",ipa:"/dɪˈsaɪ.pəl/",pos:"noun",def:"a follower or supporter of a particular person or idea",vi:"môn đồ, người theo",ex:"Many of his students became loyal disciples of his teaching methods."},
+  {word:"intrigued",ipa:"/ɪnˈtriːgd/",pos:"adj",def:"very interested and curious about something",vi:"tò mò, bị cuốn hút",ex:"She was intrigued by the strange noise coming from the basement."},
+  {word:"contrary to",ipa:"/ˈkɒn.trər.i tuː/",pos:"phrase",def:"opposite to or different from something",vi:"trái ngược với",ex:"Contrary to popular belief, bats are not actually blind."},
+  {word:"successive",ipa:"/səkˈses.ɪv/",pos:"adj",def:"following one after another without interruption",vi:"liên tiếp",ex:"The team won three successive championships."},
+  {word:"epistemology",ipa:"/ɪˌpɪs.təˈmɒl.ə.dʒi/",pos:"noun",def:"the branch of philosophy concerned with the nature and origin of knowledge",vi:"nhận thức luận",ex:"Epistemology asks fundamental questions about what we can truly know."},
+  {word:"rigour",ipa:"/ˈrɪg.ər/",pos:"noun",def:"great care, thoroughness, and strictness",vi:"sự nghiêm ngặt, chặt chẽ",ex:"The professor is known for the intellectual rigour of her research."},
+  {word:"colonise",ipa:"/ˈkɒl.ə.naɪz/",pos:"verb",def:"to take control of or become established in an area, often figuratively",vi:"xâm chiếm, mở rộng (nghĩa bóng)",ex:"New researchers have begun to colonise this field of study with fresh ideas."},
+  {word:"proponent",ipa:"/prəˈpəʊ.nənt/",pos:"noun",def:"a person who supports or argues in favour of something",vi:"người ủng hộ",ex:"She is a leading proponent of renewable energy policies."},
+  {word:"elucidate",ipa:"/ɪˈluː.sɪ.deɪt/",pos:"verb",def:"to make something clearer by explaining it in more detail",vi:"làm sáng tỏ, giải thích rõ",ex:"The teacher used a diagram to elucidate the complicated process."},
+  {word:"intrinsic",ipa:"/ɪnˈtrɪn.zɪk/",pos:"adj",def:"belonging naturally to something; essential",vi:"vốn có, nội tại",ex:"Curiosity is an intrinsic part of human nature."},
+  {word:"ingenious",ipa:"/ɪnˈdʒiː.ni.əs/",pos:"adj",def:"clever, original, and inventive",vi:"khéo léo, độc đáo",ex:"The children came up with an ingenious way to solve the puzzle."},
+  {word:"immense",ipa:"/ɪˈmens/",pos:"adj",def:"extremely large in size or degree",vi:"to lớn, mênh mông",ex:"The difference between the two theories is immense."},
+];
+
+let currentTab = 'glossary';
+let fcIndex = 0;
+let fcFlipped = false;
+let fcOrder = [...Array(WORDS.length).keys()];
+let quizQuestions = [];
+let quizIndex = 0;
+let quizScore = 0;
+let quizAnswered = false;
+let filterText = '';
+
+function showTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', ['glossary','flashcards','quiz'][i] === tab);
+  });
+  ['glossary','flashcards','quiz'].forEach(t => {
+    document.getElementById(t+'-tab').style.display = t===tab?'block':'none';
+  });
+  if (tab==='glossary') renderGlossary();
+  if (tab==='flashcards') renderFlashcard();
+  if (tab==='quiz') { quizQuestions=buildQuiz(); quizIndex=0; quizScore=0; renderQuiz(); }
+}
+
+function renderGlossary() {
+  document.getElementById('glossary-tab').innerHTML = `
+    <div class="search-bar">
+      <input type="text" placeholder="Search words..." id="searchInput" oninput="filterSearch(this.value)">
+    </div>
+    <div class="word-list" id="wordList"></div>`;
+  renderWordList();
+}
+
+function renderWordList() {
+  const filtered = WORDS.filter(w => w.word.toLowerCase().includes(filterText) || w.def.toLowerCase().includes(filterText));
+  document.getElementById('wordList').innerHTML = filtered.map((w,i)=>`
+        <div class="word-entry" onclick="toggleEntry(${i})">
+          <div class="word-header">
+            <span class="word-title">${w.word}<span class="word-ipa">${w.ipa}</span></span>
+            <span class="word-pos">${w.pos}</span>
+          </div>
+          <div class="word-body" id="entry-${i}">
+            <div class="definition">${w.def}</div>
+            <div class="definition-vi">${w.vi}</div>
+            <div class="example">"${w.ex}"</div>
+            <a class="ox-link" href="https://www.oxfordlearnersdictionaries.com/definition/english/${encodeURIComponent(w.word.split(' ')[0].toLowerCase())}" target="_blank">
+              <i class="ti ti-external-link" aria-hidden="true"></i> View in Oxford Dictionary
+            </a>
+          </div>
+        </div>
+      `).join('');
+}
+
+function filterSearch(val) {
+  filterText = val.toLowerCase();
+  renderWordList();
+}
+
+function toggleEntry(i) {
+  const el = document.getElementById('entry-'+i);
+  el.classList.toggle('open');
+}
+
+function renderFlashcard() {
+  const w = WORDS[fcOrder[fcIndex]];
+  document.getElementById('flashcards-tab').innerHTML = `
+    <div class="fc-progress">${fcIndex+1} / ${WORDS.length}</div>
+    <button class="shuffle-btn" onclick="shuffleFC()">🔀 Shuffle</button>
+    <div class="fc-card" onclick="flipCard()">
+      <div class="fc-inner ${fcFlipped?'flipped':''}" id="fcInner">
+        <div class="fc-face fc-front">
+          <h2>${w.word}</h2>
+          <div class="fc-ipa">${w.ipa}</div>
+          <p>tap to reveal definition</p>
+        </div>
+        <div class="fc-face fc-back">
+          <div class="pos">${w.pos}</div>
+          <div class="def">${w.def}</div>
+          <div class="def-vi">${w.vi}</div>
+          <div class="ex">"${w.ex}"</div>
+        </div>
+      </div>
+    </div>
+    <div class="fc-nav">
+      <button onclick="fcNav(-1)">← Prev</button>
+      <button class="primary" onclick="fcNav(1)">Next →</button>
+    </div>`;
+}
+
+function flipCard() {
+  fcFlipped = !fcFlipped;
+  document.getElementById('fcInner').classList.toggle('flipped', fcFlipped);
+}
+
+function fcNav(dir) {
+  fcIndex = (fcIndex + dir + WORDS.length) % WORDS.length;
+  fcFlipped = false;
+  renderFlashcard();
+}
+
+function shuffleFC() {
+  for(let i=fcOrder.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [fcOrder[i],fcOrder[j]]=[fcOrder[j],fcOrder[i]];
+  }
+  fcIndex=0; fcFlipped=false; renderFlashcard();
+}
+
+function buildQuiz() {
+  const qs = [];
+  const shuffled = [...WORDS].sort(()=>Math.random()-.5).slice(0, 15);
+  shuffled.forEach(w => {
+    const type = Math.random() > 0.5 ? 'def' : 'fill';
+    const wrongs = WORDS.filter(x=>x.word!==w.word).sort(()=>Math.random()-.5).slice(0,3);
+    if(type==='def') {
+      const choices = [w.def, ...wrongs.map(x=>x.def)].sort(()=>Math.random()-.5);
+      qs.push({type:'def', word:w.word, correct:w.def, choices, explanation:`"${w.word}" means: ${w.def}`});
+    } else {
+      const sentence = w.ex.replace(new RegExp(w.word.split(' ')[0],'i'),'_____');
+      const choices = [w.word, ...wrongs.map(x=>x.word)].sort(()=>Math.random()-.5);
+      qs.push({type:'fill', word:w.word, sentence, correct:w.word, choices, explanation:`The answer is "${w.word}" — ${w.def}`});
+    }
+  });
+  return qs;
+}
+
+function renderQuiz() {
+  const tab = document.getElementById('quiz-tab');
+  if(quizIndex >= quizQuestions.length) {
+    const pct = Math.round((quizScore/quizQuestions.length)*100);
+    tab.innerHTML = `<div class="result-box">
+      <div class="score-big">${quizScore}/${quizQuestions.length}</div>
+      <h2>Quiz complete!</h2>
+      <p>${pct>=80?'Excellent work! You know these words well.':pct>=60?'Good effort! Keep reviewing the ones you missed.':'Keep studying — try the flashcards and come back!'}</p>
+      <button class="next-btn" onclick="restartQuiz()">Try again</button>
+    </div>`;
+    return;
+  }
+  const q = quizQuestions[quizIndex];
+  const prog = ((quizIndex)/quizQuestions.length*100).toFixed(0);
+  tab.innerHTML = `
+    <div class="quiz-header">
+      <span class="quiz-score">Score: ${quizScore} / ${quizQuestions.length}</span>
+      <span class="quiz-score">Q${quizIndex+1} of ${quizQuestions.length}</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${prog}%"></div></div>
+    <div class="quiz-q">
+      <div class="qtype">${q.type==='def'?'Choose the correct definition':'Fill in the blank'}</div>
+      <div class="qtext">${q.type==='def'?`What does <strong>${q.word}</strong> mean?`:`Complete the sentence:<br><br>"${q.sentence}"`}</div>
+    </div>
+    <div class="choices">
+      ${q.choices.map(c=>`<button class="choice" onclick="answerQuiz('${c.replace(/'/g,"\\'")}', this)">${c}</button>`).join('')}
+    </div>
+    <div id="feedback"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()" style="display:none">Next question →</button>`;
+}
+
+function answerQuiz(choice, btn) {
+  if(quizAnswered) return;
+  quizAnswered = true;
+  const q = quizQuestions[quizIndex];
+  document.querySelectorAll('.choice').forEach(b=>b.disabled=true);
+  if(choice === q.correct) {
+    btn.classList.add('correct');
+    quizScore++;
+    document.getElementById('feedback').innerHTML=`<div class="feedback correct">✓ Correct! ${q.explanation}</div>`;
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.choice').forEach(b=>{ if(b.textContent===q.correct) b.classList.add('correct'); });
+    document.getElementById('feedback').innerHTML=`<div class="feedback wrong">✗ Not quite. ${q.explanation}</div>`;
+  }
+  document.getElementById('nextBtn').style.display='block';
+}
+
+function nextQuestion() {
+  quizAnswered = false;
+  quizIndex++;
+  renderQuiz();
+}
+
+function restartQuiz() {
+  quizQuestions=buildQuiz(); quizIndex=0; quizScore=0; quizAnswered=false; renderQuiz();
+}
+
+renderGlossary();
+</script>
